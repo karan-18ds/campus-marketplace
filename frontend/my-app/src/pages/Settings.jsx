@@ -45,7 +45,7 @@ const Settings = () => {
 
       const { data } =
         await axios.put(
-          "http://localhost:5000/api/users/profile",
+          "https://campus-marketplace-ri6f.onrender.com/api/users/profile",
           formData,
           {
             headers: {

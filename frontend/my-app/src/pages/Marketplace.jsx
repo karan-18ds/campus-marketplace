@@ -33,7 +33,7 @@ const Marketplace = () => {
 
 const { data } =
   await axios.get(
-    "http://localhost:5000/api/products",
+    "https://campus-marketplace-ri6f.onrender.com/api/products",
     {
       headers: {
         Authorization:

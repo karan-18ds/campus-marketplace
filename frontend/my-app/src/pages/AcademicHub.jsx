@@ -54,7 +54,7 @@ const [subjectFilter, setSubjectFilter] =
 
         const { data } =
           await axios.get(
-            "http://localhost:5000/api/resources"
+            "https://campus-marketplace-ri6f.onrender.com/api/resources"
           );
 
         setResources(data);

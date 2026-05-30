@@ -35,7 +35,7 @@ const Dashboard = () => {
 
         const { data } =
           await axios.get(
-            "http://localhost:5000/api/dashboard/stats",
+            "https://campus-marketplace-ri6f.onrender.com/api/dashboard/stats",
             {
               headers: {
                 Authorization:

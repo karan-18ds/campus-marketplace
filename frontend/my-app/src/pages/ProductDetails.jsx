@@ -36,7 +36,7 @@ const ProductDetails = () => {
 
           const { data } =
             await axios.get(
-              `http://localhost:5000/api/products/${id}`
+              `https://campus-marketplace-ri6f.onrender.com/api/products/${id}`
             );
 
           setProduct(data);
@@ -74,7 +74,7 @@ const ProductDetails = () => {
       localStorage.getItem("token");
 
     await axios.delete(
-      `http://localhost:5000/api/products/${id}`,
+      `https://campus-marketplace-ri6f.onrender.com/api/products/${id}`,
       {
         headers: {
           Authorization:

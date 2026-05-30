@@ -37,7 +37,7 @@ const EditProduct = () => {
 
           const { data } =
             await axios.get(
-              `http://localhost:5000/api/products/${id}`
+              `https://campus-marketplace-ri6f.onrender.com/api/products/${id}`
             );
 
           setFormData({
@@ -94,7 +94,7 @@ const EditProduct = () => {
           );
 
         await axios.put(
-          `http://localhost:5000/api/products/${id}`,
+          `https://campus-marketplace-ri6f.onrender.com/api/products/${id}`,
 
           formData,
 

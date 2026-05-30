@@ -57,7 +57,7 @@ const AiListing = () => {
       formData.append("image", image);
 
       const { data } = await axios.post(
-        "http://localhost:5000/api/ai/generate-listing",
+        "https://campus-marketplace-ri6f.onrender.com/api/ai/generate-listing",
 
         formData,
 
@@ -136,7 +136,7 @@ const AiListing = () => {
 
       await axios.post(
 
-        "http://localhost:5000/api/products",
+        "https://campus-marketplace-ri6f.onrender.com/api/products",
 
         listing,
 
