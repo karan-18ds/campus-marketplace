@@ -37,7 +37,8 @@ const Register = () => {
 
       navigate("/login");
     } catch (error) {
-     console.log(error.response.data);
+     console.log(error.response?.data);
+     console.log(error.message);
 
       alert("Registration Failed");
     }

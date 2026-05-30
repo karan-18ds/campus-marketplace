@@ -24,7 +24,10 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: true,
+    origin: [
+      "https://campus-marketplace-y39x.vercel.app",
+      "http://localhost:5173",
+    ],
     credentials: true,
   })
 );
