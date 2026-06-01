@@ -47,24 +47,24 @@ const [subjectFilter, setSubjectFilter] =
 
   }, []);
 
-  const fetchResources =
-    async () => {
+  const fetchResources = async () => {
+  try {
+    const token = localStorage.getItem("token");
 
-      try {
-
-        const { data } =
-          await axios.get(
-            "https://campus-marketplace-ri6f.onrender.com/api/resources"
-          );
-
-        setResources(data);
-
-      } catch (error) {
-
-        console.log(error);
+    const { data } = await axios.get(
+      "https://campus-marketplace-ri6f.onrender.com/api/resources",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    };
+    );
 
+    setResources(data);
+  } catch (error) {
+    console.log(error);
+  }
+};
   // Handle Change
   const handleChange = (e) => {
 
