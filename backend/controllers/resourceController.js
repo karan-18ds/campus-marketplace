@@ -44,6 +44,10 @@ export const uploadResource =
 
     try {
 
+      console.log("BODY:", req.body);
+      console.log("FILE:", req.file);
+      console.log("USER:", req.user);
+
       if (!req.file) {
 
         return res.status(400).json({
