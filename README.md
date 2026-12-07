@@ -82,4 +82,3 @@ GitHub: https://github.com/karan-18ds
 
 ---
 
-⭐ If you find this project interesting, consider giving it a star!
