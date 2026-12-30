@@ -10,6 +10,12 @@ import {
 import upload
 from "../middleware/uploadMiddleware.js";
 
+import {
+  createOrder,
+  verifyPayment,
+  downloadResource,
+} from "../controllers/paymentController.js";
+
 const router =
   express.Router();
 
@@ -25,5 +31,9 @@ router.get(
   protect,
   getResources
 );
+
+router.post("/verify-payment", protect, verifyPayment);
+router.post("/:id/order", protect, createOrder);
+router.get("/:id/download", protect, downloadResource);
 
 export default router;

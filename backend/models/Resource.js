@@ -29,7 +29,6 @@ const resourceSchema =
 
       pdfUrl: {
         type: String,
-        required: true,
       },
 
       uploadedBy: {
@@ -42,6 +41,12 @@ const resourceSchema =
       college: {
         type: String,
       },
+
+      // price in rupees, 0 = free
+      price: { type: Number, default: 0, min: 0, max: 5000 },
+
+      // set for private files (new uploads)
+      publicId: { type: String },
 
       downloads: {
         type: Number,

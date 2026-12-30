@@ -1,4 +1,5 @@
 import Resource from "../models/Resource.js";
+import Purchase from "../models/Purchase.js";
 
 import cloudinary from "../config/cloudinary.js";
 
@@ -18,8 +19,9 @@ const streamUpload =
               folder:
                 "academic-resources",
 
-              resource_type:
-                "raw",
+              resource_type: "raw",
+              type: "authenticated",
+              public_id: `${Date.now()}.pdf`,
             },
 
             (error, result) => {
@@ -56,6 +58,11 @@ export const uploadResource =
         });
       }
 
+      const price = Number(req.body.price || 0);
+      if (!Number.isInteger(price) || price < 0 || price > 5000) {
+        return res.status(400).json({ message: "Price must be 0 to 5000 rupees" });
+      }
+
       // Upload PDF
       const uploadedFile =
         await streamUpload(
@@ -81,8 +88,9 @@ export const uploadResource =
           department:
             req.body.department,
 
-          pdfUrl:
-            uploadedFile.secure_url,
+          publicId: uploadedFile.public_id,
+
+          price,
 
           uploadedBy:
             req.user._id,
@@ -91,9 +99,7 @@ export const uploadResource =
             req.user.college,
         });
 
-      res.status(201).json(
-        resource
-      );
+      res.status(201).json({ _id: resource._id });
 
     } catch (error) {
 
@@ -124,8 +130,21 @@ export const getResources =
           createdAt: -1,
         });
 
+      const bought = await Purchase.find({
+        buyer: req.user._id,
+        status: "paid",
+      }).distinct("resource");
+      const boughtIds = new Set(bought.map(String));
+
+      // never send the file link in the list
       res.status(200).json(
-        resources
+        resources.map((r) => {
+          const { pdfUrl, publicId, ...safe } = r.toObject();
+          const owned =
+            boughtIds.has(String(r._id)) ||
+            String(r.uploadedBy?._id) === String(req.user._id);
+          return { ...safe, owned };
+        })
       );
 
     } catch (error) {

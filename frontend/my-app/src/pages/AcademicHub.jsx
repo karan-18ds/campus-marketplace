@@ -10,6 +10,23 @@ import {
   GraduationCap,
 } from "lucide-react";
 
+const API_URL = "http://localhost:5000/api/resources";
+
+
+const auth = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+});
+
+const loadRazorpay = () =>
+  new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve();
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = resolve;
+    script.onerror = reject;
+    document.body.appendChild(script);
+  });
+
 const AcademicHub = () => {
 
   const [resources, setResources] =
@@ -37,6 +54,8 @@ const [subjectFilter, setSubjectFilter] =
 
       department: "",
 
+      price: "",
+
       pdf: null,
     });
 
@@ -51,22 +70,49 @@ const [subjectFilter, setSubjectFilter] =
   try {
     const token = localStorage.getItem("token");
 
-    const { data } = await axios.get(
-      "https://campus-marketplace-ri6f.onrender.com/api/resources",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-           
-
-        },
-      }
-    );
+    const { data } = await axios.get(API_URL, {
+  headers: { Authorization: `Bearer ${token}` },
+});
 
     setResources(data);
   } catch (error) {
     console.log(error);
   }
 };
+  const download = async (id) => {
+    const { data } = await axios.get(`${API_URL}/${id}/download`, auth());
+    window.location.assign(data.url);
+  };
+
+  const handleGet = async (resource) => {
+    try {
+      if (!resource.price || resource.owned) return await download(resource._id);
+
+      await loadRazorpay();
+      const { data } = await axios.post(`${API_URL}/${resource._id}/order`, {}, auth());
+
+      new window.Razorpay({
+        key: data.key,
+        order_id: data.orderId,
+        amount: data.amount,
+        currency: "INR",
+        name: "CampusMarket",
+        description: resource.title,
+        handler: async (payment) => {
+          try {
+            await axios.post(`${API_URL}/verify-payment`, payment, auth());
+            await fetchResources();
+            await download(resource._id);
+          } catch {
+            alert("Payment received but not confirmed. Do not pay again; contact support.");
+          }
+        },
+      }).open();
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not start the download");
+    }
+  };
+
   // Handle Change
   const handleChange = (e) => {
 
@@ -121,6 +167,8 @@ const [subjectFilter, setSubjectFilter] =
         formData.department
       );
 
+      data.append("price", formData.price || 0);
+
       data.append(
         "pdf",
         formData.pdf
@@ -128,8 +176,7 @@ const [subjectFilter, setSubjectFilter] =
 
       await axios.post(
 
-        "https://campus-marketplace-ri6f.onrender.com/api/resources",
-
+        API_URL,
         data,
 
         {
@@ -159,6 +206,8 @@ const [subjectFilter, setSubjectFilter] =
         subject: "",
 
         department: "",
+
+        price: "",
 
         pdf: null,
       });
@@ -326,6 +375,18 @@ const [subjectFilter, setSubjectFilter] =
 
                   onChange={handleChange}
 
+                  className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-4 outline-none"
+                />
+
+                <input
+                  type="number"
+                  name="price"
+                  min="0"
+                  max="5000"
+                  step="1"
+                  placeholder="Price in ₹ (leave empty for free)"
+                  value={formData.price}
+                  onChange={handleChange}
                   className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-4 outline-none"
                 />
 
@@ -505,19 +566,18 @@ const [subjectFilter, setSubjectFilter] =
 
                     </div>
 
-                    <a
-                      href={resource.pdfUrl}
-
-                      target="_blank"
-
+                    <button
+                      type="button"
+                      onClick={() => handleGet(resource)}
                       className="w-full bg-green-600 hover:bg-green-700 transition-all duration-300 py-3 rounded-2xl font-semibold flex items-center justify-center gap-3"
                     >
-
                       <Download size={20} />
-
-                      Download PDF
-
-                    </a>
+                      {!resource.price
+                        ? "Download free"
+                        : resource.owned
+                        ? "Download PDF"
+                        : `Buy for ₹${resource.price}`}
+                    </button>
 
                   </div>
                 )
