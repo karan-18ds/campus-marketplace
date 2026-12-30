@@ -10,7 +10,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/resources";
+const API_URL = "https://campus-marketplace-ri6f.onrender.com/api";
 
 
 const auth = () => ({
